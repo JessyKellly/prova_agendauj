@@ -1,18 +1,53 @@
-import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+
+import {
+  ApplicationConfig,
+  LOCALE_ID,
+  provideBrowserGlobalErrorListeners
+} from '@angular/core';
+
 import { provideRouter } from '@angular/router';
+
+import {
+  provideHttpClient,
+  withInterceptors,
+  withFetch
+} from '@angular/common/http';
+
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 
 import { routes } from './app.routes';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+
+import {
+  provideClientHydration,
+  withEventReplay
+} from '@angular/platform-browser';
+
+import { authInterceptor } from './core/auth-interceptor';
+import { erroInterceptor } from './core/erro-interceptor';
 
 registerLocaleData(localePt);
 
 export const appConfig: ApplicationConfig = {
+
   providers: [
+
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes), 
+
+    provideRouter(routes),
+
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([
+        authInterceptor,
+        erroInterceptor
+      ])
+    ),
+
     provideClientHydration(withEventReplay()),
+
     { provide: LOCALE_ID, useValue: 'pt-BR' }
+
   ]
+
 };
